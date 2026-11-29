@@ -751,12 +751,6 @@ void texture_loader_stage1(ResourceLoadState *st) {
 		ld->alphamap.origin == ld->pixmaps->origin
 	);
 
-	if(ld->preprocess.multiply_alpha || ld->alphamap.data.untyped) {
-		log_info("%s: CPU preprocess: format %d (rgba8 %d) linearize %d, alphamap format %d %ux%u, ok %d",
-			st->name, ld->pixmaps->format, PIXMAP_FORMAT_RGBA8, ld->preprocess.linearize,
-			ld->alphamap.data.untyped ? (int)ld->alphamap.format : -1,
-			ld->alphamap.width, ld->alphamap.height, alphamap_ok);
-	}
 
 	if(
 		!ld->preprocess.linearize &&

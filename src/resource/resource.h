@@ -178,7 +178,3 @@ char *res_util_basename(const char *prefix, const char *path);
 	INLINE _type *_name(const char *resname) { \
 		return res_get_data(_enum, resname, RESF_OPTIONAL); \
 	}
-
-#ifdef __WIIU__
-void res_wiiu_heap_watch(const char *where, const char *what);
-#endif

@@ -17,7 +17,6 @@
 #include "hirestime.h"
 #include "config.h"
 #include "progress.h"
-#include "resource/resource.h"
 
 /* wut's structs use alignas() where C only allows __attribute__((aligned)),
  * when <stdalign.h> (included by Taisei) has defined alignas. */
@@ -496,8 +495,6 @@ void wiiu_gl_swap_window(SDL_Window *window) {
 		reported_errors++;
 	}
 
-	res_wiiu_heap_watch("frame end", NULL);
-
 	frame++;
 	OSTime present_start = OSGetSystemTime();
 	GX2GL_Present();
@@ -521,7 +518,12 @@ void wiiu_gl_swap_window(SDL_Window *window) {
 
 	/* Only hitches: logging every slow frame writes the SD card each frame,
 	 * which competes with the music streaming from it. */
-	if((ms >= 100 || sample) && reported_slow < 3000) {
+	static int perf_log = -1;
+	if(perf_log < 0) {
+		perf_log = env_get("TAISEI_WIIU_PERF_LOG", 0) ? 1 : 0;
+	}
+
+	if(perf_log && (ms >= 100 || sample) && reported_slow < 3000) {
 		GX2GL_FrameStats st;
 		/* mallinfo() walks the whole heap: only in the 10 s samples,
 		 * timed, in case it is what makes frames slow. */
