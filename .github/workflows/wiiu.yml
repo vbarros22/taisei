@@ -169,3 +169,24 @@ jobs:
           name: taisei-wiiu
           path: artifacts/
           if-no-files-found: error
+
+      # Creating a wiiu-* tag (or a release with one) attaches the SD card
+      # files, ready to unzip at the root of the card.
+      - name: Zip the SD card files for a release
+        if: startsWith(github.ref, 'refs/tags/wiiu-')
+        shell: bash
+        run: |
+          apt-get install -y --no-install-recommends zip >/dev/null 2>&1 || true
+          (cd artifacts/sd && zip -qr -0 ../taisei-wiiu-sd.zip .)
+          ls -la artifacts
+
+      - name: Publish a release for wiiu-* tags
+        if: startsWith(github.ref, 'refs/tags/wiiu-')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: |
+            artifacts/taisei-wiiu-sd.zip
+            artifacts/taisei.wuhb
+            wiiu/README.md
+
