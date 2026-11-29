@@ -66,12 +66,24 @@ void portrait_render(Sprite *s_base, Sprite *s_face, Sprite *s_out) {
 		.type = TEX_TYPE_RGBA_8,
 		.width = tex_w,
 		.height = tex_h,
+#ifdef __WIIU__
+		// gx2gl builds mipmaps on the CPU: 90-100 ms for each new portrait
+		// face, a visible hitch in every dialogue. Plain linear filtering
+		// looks nearly the same at the scale portraits are drawn.
+		.filter.min = TEX_FILTER_LINEAR,
+		.filter.mag = TEX_FILTER_LINEAR,
+		.wrap.s = TEX_WRAP_CLAMP,
+		.wrap.t = TEX_WRAP_CLAMP,
+		.mipmap_mode = TEX_MIPMAP_MANUAL,
+		.mipmaps = 1,
+#else
 		.filter.min = TEX_FILTER_LINEAR_MIPMAP_LINEAR,
 		.filter.mag = TEX_FILTER_LINEAR,
 		.wrap.s = TEX_WRAP_CLAMP,
 		.wrap.t = TEX_WRAP_CLAMP,
 		.mipmap_mode = TEX_MIPMAP_AUTO,
 		.mipmaps = 3,
+#endif
 	});
 
 	Framebuffer *fb = r_framebuffer_create();

@@ -7,6 +7,7 @@
  */
 
 #include "resource.h"
+#include "thread.h"
 
 #include "animation.h"
 #include "bgm.h"
@@ -813,11 +814,65 @@ struct valfunc_arg {
 	const char *name;
 };
 
+#ifdef __WIIU__
+/*
+ * Wii U debug (temporary): something overwrites freshly allocated memory
+ * early on (the name of the 'difficulty/normal' sprite came out garbled or
+ * empty in several logs). Keep copies of the first resource names and report
+ * the first place where one of them is found changed.
+ */
+#define WIIU_WATCH_SLOTS 96
+static struct {
+	const char *ptr;
+	char copy[48];
+} wiiu_watch[WIIU_WATCH_SLOTS];
+static int wiiu_watch_count;
+static bool wiiu_watch_reported;
+
+static void wiiu_watch_add(const char *name) {
+	int i = wiiu_watch_count;
+	if(i >= WIIU_WATCH_SLOTS || strlen(name) >= sizeof(wiiu_watch[0].copy)) {
+		return;
+	}
+	strcpy(wiiu_watch[i].copy, name);
+	wiiu_watch[i].ptr = name;
+	wiiu_watch_count = i + 1;
+}
+
+void res_wiiu_heap_watch(const char *where, const char *what) {
+	if(wiiu_watch_reported) {
+		return;
+	}
+
+	int n = wiiu_watch_count;
+
+	for(int i = 0; i < n; ++i) {
+		const char *p = wiiu_watch[i].ptr;
+		size_t len = strlen(wiiu_watch[i].copy) + 1;
+
+		if(p && memcmp(p, wiiu_watch[i].copy, len)) {
+			wiiu_watch_reported = true;
+			char hex[3 * 48 + 1] = { 0 };
+			for(size_t j = 0; j < len && j < 48; ++j) {
+				snprintf(hex + 3 * j, 4, "%02x ", (uint8_t)p[j]);
+			}
+			log_warn("HEAP WATCH: name '%s' at %p was overwritten; noticed at %s (%s) on thread %s; bytes now: %s",
+				wiiu_watch[i].copy, (void*)p, where, what ? what : "-",
+				thread_get_current() ? thread_get_name(thread_get_current()) : "?", hex);
+			return;
+		}
+	}
+}
+#endif
+
 static void *valfunc_begin_load_resource(void *varg) {
 	struct valfunc_arg *arg = varg;
 	auto ires = ires_alloc(arg->type);
 	ires->name = mem_strdup(NOT_NULL(arg->name));
 	ires->refcount.value = 1;
+#ifdef __WIIU__
+	wiiu_watch_add(ires->name);
+#endif
 	return ires;
 }
 
@@ -1017,8 +1072,14 @@ static void *load_resource_async_task(void *vdata) {
 
 	ResourceHandler *h = get_ires_handler(ires);
 
+#ifdef __WIIU__
+	res_wiiu_heap_watch("before async load", st->st.name);
+#endif
 	lstate_set_status(st, LOAD_NONE);
 	PROTECT_FLAGS(st, h->procs.load(&st->st));
+#ifdef __WIIU__
+	res_wiiu_heap_watch("after async load", st->st.name);
+#endif
 
 retry:
 	LOAD_DBG("st->status == %s", loadstatus_name(st->status));
@@ -1397,6 +1458,9 @@ static void load_resource_finish(InternalResLoadState *st) {
 		}
 	}
 
+#ifdef __WIIU__
+	res_wiiu_heap_watch("load finish", st->st.path);
+#endif
 	const char *name = NOT_NULL(st->st.name);
 	const char *path = st->st.path ? st->st.path : "<path unknown>";
 	char *allocated_source = vfs_repr(path, true);

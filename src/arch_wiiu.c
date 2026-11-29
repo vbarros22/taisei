@@ -17,6 +17,7 @@
 #include "hirestime.h"
 #include "config.h"
 #include "progress.h"
+#include "resource/resource.h"
 
 /* wut's structs use alignas() where C only allows __attribute__((aligned)),
  * when <stdalign.h> (included by Taisei) has defined alignas. */
@@ -494,6 +495,8 @@ void wiiu_gl_swap_window(SDL_Window *window) {
 		wiiu_log_raw(line);
 		reported_errors++;
 	}
+
+	res_wiiu_heap_watch("frame end", NULL);
 
 	frame++;
 	OSTime present_start = OSGetSystemTime();
