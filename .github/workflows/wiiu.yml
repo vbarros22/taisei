@@ -98,6 +98,9 @@ jobs:
           # koishi's PowerPC context switch calls _exit through the secure
           # PLT, which elf2rpl can't convert.
           git -C external/koishi apply "$PWD/wiiu/koishi-ppc32-eabi.patch"
+          # The shallow checkout has no tags, so scripts/version.py fell back
+          # to its hardcoded v1.4.1. The port is based on v1.4.2.
+          echo v1.4.2 > .VERSION
           # Project options go in the cross file: in a cross build, a native
           # file only configures the build machine.
           { wiiu/crossfile.sh; echo; cat wiiu/options.ini; } > wiiu-cross.ini
