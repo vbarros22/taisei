@@ -2,7 +2,7 @@
 
 [Taisei Project](https://taisei-project.org) v1.4.2, a free, open source
 Touhou Project fan game, ported to the Wii U. Its OpenGL 3.3 renderer runs
-on [gx2gl](https://github.com/ExpansionPak/gx2gl), an OpenGL implementation
+on [gx2gl](https://github.com/vbarros22/gx2gl) (a fork of [ExpansionPak/gx2gl](https://github.com/ExpansionPak/gx2gl)), an OpenGL implementation
 on top of GX2. Needs Aroma. The game data is free too: nothing else to buy
 or copy.
 
