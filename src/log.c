@@ -647,7 +647,8 @@ static int log_fmtconsole_format(FormatterObj *obj, StringBuffer *buf, LogEntry 
 	int len = 0;
 
 	if(fdata->cfg.timestamps) {
-		len += strbuf_printf(buf, "\x1b[1;30m%-9d ", entry->time);
+		len += C(strbuf_cat(buf, "\x1b[1;30m"));
+		len += strbuf_printf(buf, "%-9d ", entry->time);
 	}
 
 	if(fdata->cfg.context) {

@@ -211,6 +211,9 @@ void wiiu_init(void) {
 	env_set_string("TAISEI_RENDERER", "gl33", true);
 
 	/* All of the log into taisei.log, with timestamps. */
+	/* Taisei's own lines get milliseconds since start too: loading times
+	 * show as gaps between them. */
+	env_set_string("TAISEI_LOG_CONSOLE_TIME", "1", false);
 	env_set_string("TAISEI_LOGLVLS_CONSOLE", "+a", true);
 	env_set_string("TAISEI_LOGLVLS_STDOUT", "+a", true);
 	env_set_string("TAISEI_LOGLVLS_STDERR", "-a", true);
