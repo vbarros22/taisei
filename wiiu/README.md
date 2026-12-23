@@ -38,7 +38,9 @@ the game crashes. Attach it to bug reports.
 
 For testing, `sd:/wiiu/apps/taisei/env.txt` takes `NAME=value` lines, for
 example `TAISEI_WIIU_PERF_LOG=1` (a performance report in the log every
-few seconds) or `WIIU_NO_GAMEPAD_MIRROR=1` (TV only).
+few seconds), `WIIU_NO_GAMEPAD_MIRROR=1` (TV only),
+`WIIU_NO_SHADER_CACHE=1` (compile every shader, keep none on the SD) or
+`TAISEI_BASISU_FORCE_UNCOMPRESSED=1` (textures decoded to RGBA on the CPU).
 
 ## Building
 

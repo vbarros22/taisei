@@ -38,6 +38,7 @@
 #include <malloc.h>
 #include <gx2/display.h>
 #include <gx2gl/present.h>
+#include <gx2gl/shader_cache.h>
 #include <gx2gl/proc.h>
 #include <gx2gl/stats.h>
 #include <proc_ui/procui.h>
@@ -174,6 +175,12 @@ void wiiu_init(void) {
 		if(env) {
 			fclose(env);
 		}
+	}
+
+	/* Test switch (env.txt): compile every shader, keep none on the SD. */
+	if(env_get("WIIU_NO_SHADER_CACHE", 0)) {
+		GX2GL_SetShaderCacheDirectory(NULL);
+		wiiu_log_raw("Shader cache off (WIIU_NO_SHADER_CACHE)\n");
 	}
 
 	{
