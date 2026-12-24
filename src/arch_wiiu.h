@@ -43,6 +43,8 @@ void wiiu_render_started(void);
 /* The log on the SD card (taisei.log), with milliseconds since startup. */
 void wiiu_log_raw(const char *string);
 void wiiu_sync_log(void);
+struct Mixer;
+void wiiu_audio_mix_on_big_stack(struct Mixer *mixer, int len, uint8_t *stream);
 /* For the watchdog: skip instead of waiting when another thread holds
  * the log (a thread stuck while writing would silence the watchdog). */
 void wiiu_try_log_raw(const char *string);

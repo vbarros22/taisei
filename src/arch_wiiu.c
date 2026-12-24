@@ -17,6 +17,7 @@
 #include "hirestime.h"
 #include "config.h"
 #include "progress.h"
+#include "audio/stream/mixer.h"
 
 /* wut's structs use alignas() where C only allows __attribute__((aligned)),
  * when <stdalign.h> (included by Taisei) has defined alignas. */
@@ -31,6 +32,7 @@
 #include <unistd.h>
 
 #include <coreinit/core.h>
+#include <coreinit/fiber.h>
 #include <coreinit/memexpheap.h>
 #include <coreinit/memheap.h>
 #include <coreinit/thread.h>
@@ -292,9 +294,39 @@ void wiiu_audio_thread_started(void) {
 	OSThread *thread = OSGetCurrentThread();
 	const char *name = OSGetThreadName(thread);
 	char text[128];
-	snprintf(text, sizeof(text), "Audio thread '%s': core %u, priority %d\n",
-		name ? name : "?", (unsigned)OSGetCoreId(), (int)OSGetThreadPriority(thread));
+	snprintf(text, sizeof(text), "Audio thread '%s': core %u, priority %d, %u KB of stack\n",
+		name ? name : "?", (unsigned)OSGetCoreId(), (int)OSGetThreadPriority(thread),
+		(unsigned)(((uint32_t)thread->stackStart - (uint32_t)thread->stackEnd) / 1024));
 	wiiu_log_raw(text);
+}
+
+/* SDL creates its audio thread with SDL_CreateThreadInternal, which ignores
+ * SDL_THREAD_STACK_SIZE: the thread keeps the 32 KB default. The mixer
+ * decodes Opus there, and CELT keeps big arrays on the stack: it ran past
+ * the end of that stack and overwrote the heap block below it (seen as
+ * crashes in free() at exit, garbage blocks in textures, a corrupted sprite
+ * name). So the mixer runs on its own stack, switched to with a coreinit
+ * fiber on the same thread. It measured 32+ KB at peak. */
+#define WIIU_AUDIO_STACK_SIZE (256u * 1024u)
+
+static uint8_t *audio_stack;
+
+static void audio_mix_fiber(uint32_t mixer, uint32_t len, uint32_t stream, uint32_t unused) {
+	(void)unused;
+	mixer_process((Mixer *)mixer, (int)len, (uint8_t *)stream);
+}
+
+void wiiu_audio_mix_on_big_stack(struct Mixer *mixer, int len, uint8_t *stream) {
+	if(!audio_stack) {
+		audio_stack = memalign(64, WIIU_AUDIO_STACK_SIZE);
+		if(!audio_stack) {
+			mixer_process(mixer, len, stream);
+			return;
+		}
+	}
+
+	void *top = (void *)(((uintptr_t)audio_stack + WIIU_AUDIO_STACK_SIZE - 64) & ~(uintptr_t)15);
+	OSSwitchFiberEx((uint32_t)mixer, (uint32_t)len, (uint32_t)stream, 0, audio_mix_fiber, top);
 }
 
 static uint64_t phase_us[WIIU_PHASE_COUNT];

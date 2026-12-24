@@ -45,7 +45,13 @@ static void SDLCALL mixer_callback(void *ignore, uint8_t *stream, int len) {
 	}
 #endif
 	memset(stream, audio.silence, len);
+#ifdef __WIIU__
+	/* SDL's audio thread has a 32 KB stack on the Wii U, and the Opus
+	 * (CELT) decoder needs more: mix on a bigger stack. */
+	wiiu_audio_mix_on_big_stack(audio.mixer, len, stream);
+#else
 	mixer_process(audio.mixer, len, stream);
+#endif
 }
 
 static bool init_sdl_audio(void) {
