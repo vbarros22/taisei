@@ -15,6 +15,13 @@ the download has everything, there is nothing else to buy or copy.
 
 **[⬇ Download the latest release](https://github.com/vbarros22/taisei-wiiu/releases)**
 
+| | |
+|---|---|
+| ![Title screen](wiiu/screenshots/title.jpg) | ![Character select](wiiu/screenshots/character-select.jpg) |
+| ![Stage 2](wiiu/screenshots/stage-lasers.jpg) | ![Stage 2, the staircase](wiiu/screenshots/stage-stairs.jpg) |
+
+<sub>Captured on a Wii U at 1080p; the frame rate counter is in the bottom right corner.</sub>
+
 ---
 
 ## What works
@@ -50,6 +57,7 @@ the download has everything, there is nothing else to buy or copy.
 | Shader cache on the SD card | ✅ | the first run compiles shaders, later runs load them (`sd:/wiiu/gx2gl/shadercache/`) |
 | Texture size | ⚠️ | at most 2048 px, 3D materials 1024 or 512 px, to fit in the Wii U's memory |
 | Music and sound effects | ✅ | |
+| Speed | ⚠️ | playable, but not full speed: the picture updates 20 to 30 times a second, and very busy patterns slow the game itself down |
 
 ### Controls and system
 
