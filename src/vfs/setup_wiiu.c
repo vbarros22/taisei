@@ -34,7 +34,7 @@ static void vfs_setup_res_packages_only(const char *res_path) {
 
 static void vfs_setup_onsync(CallChainResult ccr) {
 	const char *program_dir = wiiu_get_program_dir();
-	// The game data is copied to data/ next to the log (see wiiu/README.md).
+	// The game data is copied to data/ next to the log (see README.md).
 	char *res_path = strfmt("%s/data", program_dir);
 	char *storage_path = strfmt("%s/storage", program_dir);
 	char *cache_path = strfmt("%s/cache", program_dir);

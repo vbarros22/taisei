@@ -151,7 +151,7 @@ jobs:
           echo "Data: $data"
           cp -r "$data" artifacts/sd/wiiu/apps/taisei/data
           cp artifacts/taisei.wuhb artifacts/sd/wiiu/apps/
-          cp wiiu/README.md artifacts/ 2>/dev/null || true
+          cp README.md artifacts/
           du -sh artifacts/sd
 
       - name: Report failure as annotations
@@ -187,9 +187,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/wiiu-')
         uses: softprops/action-gh-release@v2
         with:
-          prerelease: true
+          prerelease: false
+          make_latest: true
           files: |
             artifacts/taisei-wiiu-sd.zip
             artifacts/taisei.wuhb
-            wiiu/README.md
+            README.md
 
