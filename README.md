@@ -30,11 +30,12 @@ the download has everything, there is nothing else to buy or copy.
 
 | | Status | Notes |
 |---|:---:|---|
-| Story mode, stages 1 to 4 | ✅ | |
-| Stages 5 and 6, Extra stage | ❔ | should work like the others |
-| Stage and spell practice | ❔ | |
-| Saving replays, watching them | ❔ | |
-| Progress and settings | ❔ | kept in `sd:/wiiu/apps/taisei/storage/` |
+| Story mode, stages 1 to 6 | ✅ | |
+| Extra stage | ❔ | should work like the others |
+| Stage practice | ✅ | |
+| Spell practice | ❔ | |
+| Saving replays, watching them | ✅ | |
+| Progress and settings | ✅ | kept in `sd:/wiiu/apps/taisei/storage/` |
 | Attract-mode demos on the title screen | 🚧 | turned off: they loaded stages while the menu sat idle |
 | Changing the player name | 🚧 | needs an on-screen keyboard |
 
@@ -55,7 +56,7 @@ the download has everything, there is nothing else to buy or copy.
 | | Status | Notes |
 |---|:---:|---|
 | GamePad buttons and sticks | ✅ | change them in Options → Gamepad |
-| Pro Controller | ❔ | |
+| Pro Controller | ✅ | |
 | Wii Remote, Classic Controller | ❔ | |
 | GamePad touch screen, rumble | 🚧 | |
 | HOME Menu | ✅ | |
