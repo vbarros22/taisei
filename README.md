@@ -18,7 +18,7 @@ the download has everything, there is nothing else to buy or copy.
 | | |
 |---|---|
 | ![Title screen](wiiu/screenshots/title.jpg) | ![Character select](wiiu/screenshots/character-select.jpg) |
-| ![Stage 2](wiiu/screenshots/stage-lasers.jpg) | ![Stage 2, the staircase](wiiu/screenshots/stage-stairs.jpg) |
+| ![Lasers and bullets](wiiu/screenshots/stage-lasers.jpg) | ![The staircase](wiiu/screenshots/stage-stairs.jpg) |
 
 <sub>Captured on a Wii U at 1080p; the frame rate counter is in the bottom right corner.</sub>
 
