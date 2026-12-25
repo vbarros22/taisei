@@ -216,6 +216,14 @@ static void stage_draw_setup_framebuffers(void) {
 
 	// Foreground: 1 RGB texture per FB
 	a_color->tex_params.type = TEX_TYPE_RGB_16;
+#ifdef __WIIU__
+	/* Test switch (env.txt): 32-bit pixels instead of 64. Blending the
+	 * bullets into this buffer is the slowest GPU work in a stage. */
+	if(env_get("WIIU_FG_RGBA8", 0)) {
+		log_info("Stage FG: RGBA8 (WIIU_FG_RGBA8)");
+		a_color->tex_params.type = TEX_TYPE_RGBA_8;
+	}
+#endif
 	stage_draw_fbpair_create(stagedraw.fb_pairs + FBPAIR_FG, 1, a, &rp_fg, "Stage FG");
 
 	// Foreground auxiliary: 1 RGBA texture per FB
@@ -224,6 +232,13 @@ static void stage_draw_setup_framebuffers(void) {
 
 	// Background: 1 HDR RGBA texture + depth per FB
 	a_color->tex_params.type = TEX_TYPE_RGBA_16_FLOAT;
+#ifdef __WIIU__
+	/* Test switch (env.txt): the 3D background without HDR. */
+	if(env_get("WIIU_BG_RGBA8", 0)) {
+		log_info("Stage BG: RGBA8 (WIIU_BG_RGBA8)");
+		a_color->tex_params.type = TEX_TYPE_RGBA_8;
+	}
+#endif
 	stage_draw_fbpair_create(stagedraw.fb_pairs + FBPAIR_BG, 2, a, &rp_bg, "Stage BG");
 
 	// Background auxiliary: 1 RGBA texture per FB
